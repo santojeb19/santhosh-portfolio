@@ -13,8 +13,12 @@ export default defineConfig(() => {
         name: 'portfolio-api-dev-middleware',
         apply: 'serve',
         async configureServer(server) {
+          const apiEntry = path.resolve(__dirname, 'server', 'api.ts');
+          if (!fs.existsSync(apiEntry)) {
+            return;
+          }
           const express = (await import('express')).default;
-          const { createApiRouter } = await import('./server/api');
+          const { createApiRouter } = await server.ssrLoadModule('/server/api.ts');
           const apiApp = express();
           apiApp.use('/api', createApiRouter());
           server.middlewares.use((req, res, next) => {
